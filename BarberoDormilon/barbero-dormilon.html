@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barbero Dormilón</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .time-display {
+            text-align: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+        }
+        .shop-status {
+            text-align: center;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .shop-open {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+        .shop-closed {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        .barbershop {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .barber-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        .barber {
+            font-size: 80px;
+            margin: 20px 0;
+        }
+        .barber-status {
+            font-size: 1.2em;
+            color: white;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .time-remaining {
+            font-size: 1em;
+            color: white;
+            margin-top: 5px;
+        }
+        .waiting-room {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 20px;
+            border-radius: 15px;
+        }
+        .waiting-title {
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .chairs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+        }
+        .chair {
+            background: rgba(255,255,255,0.3);
+            border: 3px solid white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            font-size: 40px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .chair.occupied {
+            background: rgba(255,255,255,0.8);
+            transform: scale(1.05);
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-start {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .btn-stop {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        .btn-reset {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+            color: white;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+        }
+        input[type="range"] {
+            width: 150px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+        .log {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        .sleeping { animation: sleep 2s infinite; }
+        @keyframes sleep {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💈 Barbero Dormilón</h1>
+        <p class="subtitle">Problema clásico de sincronización con semáforos</p>
+        
+        <div class="time-display" id="timeDisplay">12:00 PM</div>
+        <div class="shop-status shop-open" id="shopStatus">
+            🏪 Barbería ABIERTA (Cierra a las 8:00 PM)
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Clientes Atendidos</div>
+                <div class="stat-value" id="served">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Clientes Rechazados</div>
+                <div class="stat-value" id="rejected">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">En Sala de Espera</div>
+                <div class="stat-value" id="waiting">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Tiempo Promedio Espera</div>
+                <div class="stat-value" id="avgWait">0 min</div>
+            </div>
+        </div>
+
+        <div class="barbershop">
+            <div class="barber-section">
+                <div style="color: white; font-size: 1.3em; font-weight: bold; margin-bottom: 10px;">
+                    Sillón del Barbero
+                </div>
+                <div class="barber" id="barber">💤</div>
+                <div class="barber-status" id="barber-status">Durmiendo</div>
+                <div class="time-remaining" id="timeRemaining"></div>
+            </div>
+            
+            <div class="waiting-room">
+                <div class="waiting-title">Sala de Espera (5 sillas)</div>
+                <div class="chairs" id="chairs"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-add" onclick="addCustomer()" id="addBtn">👤 Agregar Cliente</button>
+            <button class="btn-start" id="autoBtn" onclick="toggleAuto()">▶️ Iniciar Día</button>
+            <button class="btn-reset" onclick="resetSimulation()">🔄 Reiniciar</button>
+            <div class="speed-control">
+                <label>⚡ Velocidad:</label>
+                <input type="range" id="speedControl" min="1" max="10" value="5" step="1">
+                <span id="speedLabel">5x</span>
+            </div>
+        </div>
+
+        <div class="log" id="log"></div>
+    </div>
+
+    <script>
+        // Configuración de tiempo
+        const REAL_MINUTE = 1000; // 1 segundo real = 1 minuto simulado base
+        let timeSpeed = 5; // Velocidad de simulación (1-10x)
+        const HAIRCUT_DURATION = 30; // 30 minutos por corte
+        const OPEN_HOUR = 12; // 12:00 PM
+        const CLOSE_HOUR = 20; // 8:00 PM
+
+        // Estado del sistema
+        const MAX_WAITING_CHAIRS = 5;
+        let waitingQueue = [];
+        let barberBusy = false;
+        let barberSleeping = true;
+        let customerIdCounter = 1;
+        let servedCount = 0;
+        let rejectedCount = 0;
+        let autoInterval = null;
+        let timeInterval = null;
+        let shopOpen = true;
+        let currentMinute = 0; // Minutos desde las 12:00 PM
+        let haircutTimeRemaining = 0;
+        let waitTimes = [];
+
+        // Semáforos simulados
+        class Semaphore {
+            constructor(initial) {
+                this.count = initial;
+                this.waiting = [];
+            }
+
+            async wait() {
+                this.count--;
+                if (this.count < 0) {
+                    await new Promise(resolve => this.waiting.push(resolve));
+                }
+            }
+
+            signal() {
+                this.count++;
+                if (this.count <= 0 && this.waiting.length > 0) {
+                    const resolve = this.waiting.shift();
+                    resolve();
+                }
+            }
+        }
+
+        const customersSemaphore = new Semaphore(0);
+        const barberSemaphore = new Semaphore(0);
+        const mutex = new Semaphore(1);
+
+        // Control de velocidad
+        document.getElementById('speedControl').addEventListener('input', (e) => {
+            timeSpeed = parseInt(e.target.value);
+            document.getElementById('speedLabel').textContent = `${timeSpeed}x`;
+            // Reiniciar el intervalo de tiempo con la nueva velocidad
+            if (timeInterval) {
+                clearInterval(timeInterval);
+                startTime();
+            }
+        });
+
+        // Sistema de tiempo
+        function startTime() {
+            if (timeInterval) clearInterval(timeInterval);
+            timeInterval = setInterval(() => {
+                currentMinute++;
+                updateTimeDisplay();
+                
+                if (haircutTimeRemaining > 0) {
+                    haircutTimeRemaining--;
+                    updateBarberTimeRemaining();
+                }
+
+                const currentHour = OPEN_HOUR + Math.floor(currentMinute / 60);
+                if (currentHour >= CLOSE_HOUR && shopOpen) {
+                    closeShop();
+                }
+            }, REAL_MINUTE / timeSpeed);
+        }
+
+        function updateTimeDisplay() {
+            const totalMinutes = currentMinute;
+            const hours = OPEN_HOUR + Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            
+            let displayHour = hours;
+            let period = 'AM';
+            
+            if (hours >= 12) {
+                period = 'PM';
+                if (hours > 12) displayHour = hours - 12;
+            }
+            
+            const timeStr = `${displayHour}:${minutes.toString().padStart(2, '0')} ${period}`;
+            document.getElementById('timeDisplay').textContent = timeStr;
+        }
+
+        function updateBarberTimeRemaining() {
+            const timeEl = document.getElementById('timeRemaining');
+            if (haircutTimeRemaining > 0) {
+                timeEl.textContent = `Tiempo restante: ${haircutTimeRemaining} min`;
+            } else {
+                timeEl.textContent = '';
+            }
+        }
+
+        function closeShop() {
+            shopOpen = false;
+            const statusEl = document.getElementById('shopStatus');
+            statusEl.className = 'shop-status shop-closed';
+            statusEl.textContent = '🔒 Barbería CERRADA - El barbero se fue a casa';
+            document.getElementById('addBtn').disabled = true;
+            
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+                document.getElementById('autoBtn').textContent = '▶️ Iniciar Día';
+                document.getElementById('autoBtn').className = 'btn-start';
+            }
+            
+            addLog('🔒 La barbería cerró. Clientes en espera fueron rechazados.');
+            rejectedCount += waitingQueue.length;
+            waitingQueue = [];
+            updateUI();
+        }
+
+        // Inicializar sillas
+        function initChairs() {
+            const chairsContainer = document.getElementById('chairs');
+            chairsContainer.innerHTML = '';
+            for (let i = 0; i < MAX_WAITING_CHAIRS; i++) {
+                const chair = document.createElement('div');
+                chair.className = 'chair';
+                chair.id = `chair-${i}`;
+                chairsContainer.appendChild(chair);
+            }
+        }
+
+        // Actualizar UI
+        function updateUI() {
+            document.getElementById('served').textContent = servedCount;
+            document.getElementById('rejected').textContent = rejectedCount;
+            document.getElementById('waiting').textContent = waitingQueue.length;
+            
+            // Calcular tiempo promedio de espera
+            if (waitTimes.length > 0) {
+                const avg = Math.round(waitTimes.reduce((a, b) => a + b, 0) / waitTimes.length);
+                document.getElementById('avgWait').textContent = `${avg} min`;
+            }
+
+            // Actualizar sillas
+            for (let i = 0; i < MAX_WAITING_CHAIRS; i++) {
+                const chair = document.getElementById(`chair-${i}`);
+                if (i < waitingQueue.length) {
+                    chair.textContent = '👤';
+                    chair.classList.add('occupied');
+                } else {
+                    chair.textContent = '';
+                    chair.classList.remove('occupied');
+                }
+            }
+
+            // Actualizar barbero
+            const barberEl = document.getElementById('barber');
+            const statusEl = document.getElementById('barber-status');
+            if (!shopOpen && !barberBusy) {
+                barberEl.textContent = '🏠';
+                barberEl.className = 'barber';
+                statusEl.textContent = 'En casa descansando';
+            } else if (barberSleeping) {
+                barberEl.textContent = '💤';
+                barberEl.className = 'barber sleeping';
+                statusEl.textContent = 'Durmiendo';
+            } else if (barberBusy) {
+                barberEl.textContent = '✂️';
+                barberEl.className = 'barber';
+                statusEl.textContent = 'Cortando cabello';
+            } else {
+                barberEl.textContent = '👨‍🦲';
+                barberEl.className = 'barber';
+                statusEl.textContent = 'Esperando cliente';
+            }
+        }
+
+        // Log
+        function addLog(message) {
+            const logEl = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            
+            const totalMinutes = currentMinute;
+            const hours = OPEN_HOUR + Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            let displayHour = hours;
+            let period = 'AM';
+            if (hours >= 12) {
+                period = 'PM';
+                if (hours > 12) displayHour = hours - 12;
+            }
+            const timeStr = `${displayHour}:${minutes.toString().padStart(2, '0')} ${period}`;
+            
+            entry.textContent = `[${timeStr}] ${message}`;
+            logEl.insertBefore(entry, logEl.firstChild);
+            
+            while (logEl.children.length > 50) {
+                logEl.removeChild(logEl.lastChild);
+            }
+        }
+
+        // Proceso del Barbero
+        async function barberProcess() {
+            while (true) {
+                if (!shopOpen && waitingQueue.length === 0) {
+                    await sleep(1000);
+                    continue;
+                }
+
+                await customersSemaphore.wait();
+                
+                await mutex.wait();
+                if (waitingQueue.length > 0) {
+                    const customerData = waitingQueue.shift();
+                    const customer = customerData.id;
+                    const arrivalTime = customerData.arrival;
+                    const waitTime = currentMinute - arrivalTime;
+                    waitTimes.push(waitTime);
+                    
+                    barberSleeping = false;
+                    barberBusy = true;
+                    haircutTimeRemaining = HAIRCUT_DURATION;
+                    updateUI();
+                    mutex.signal();
+                    
+                    barberSemaphore.signal();
+                    
+                    addLog(`💈 Barbero atendiendo a Cliente #${customer} (esperó ${waitTime} min)`);
+                    
+                    // Simular corte de cabello (30 minutos)
+                    await sleep((REAL_MINUTE / timeSpeed) * HAIRCUT_DURATION);
+                    
+                    barberBusy = false;
+                    haircutTimeRemaining = 0;
+                    servedCount++;
+                    addLog(`✅ Cliente #${customer} atendido (corte de 30 min)`);
+                    updateUI();
+                } else {
+                    if (shopOpen) {
+                        barberSleeping = true;
+                    }
+                    updateUI();
+                    mutex.signal();
+                }
+                
+                await sleep(100);
+            }
+        }
+
+        // Agregar cliente
+        async function addCustomer() {
+            if (!shopOpen) {
+                addLog('❌ Barbería cerrada - No se pueden agregar clientes');
+                return;
+            }
+
+            const customerId = customerIdCounter++;
+            
+            await mutex.wait();
+            
+            if (waitingQueue.length < MAX_WAITING_CHAIRS) {
+                waitingQueue.push({
+                    id: customerId,
+                    arrival: currentMinute
+                });
+                addLog(`👤 Cliente #${customerId} llegó y se sentó a esperar`);
+                
+                if (barberSleeping) {
+                    addLog(`⏰ Cliente #${customerId} despierta al barbero`);
+                    barberSleeping = false;
+                }
+                
+                customersSemaphore.signal();
+                updateUI();
+                mutex.signal();
+                
+                await barberSemaphore.wait();
+            } else {
+                rejectedCount++;
+                addLog(`❌ Cliente #${customerId} se fue (sala llena)`);
+                updateUI();
+                mutex.signal();
+            }
+        }
+
+        // Generador automático de clientes (más realista)
+        function scheduleNextCustomer() {
+            if (!autoInterval || !shopOpen) return;
+            
+            // Probabilidad variable según hora del día
+            const currentHour = OPEN_HOUR + Math.floor(currentMinute / 60);
+            let baseDelay;
+            
+            // Horas pico: 1-3 PM y 6-7 PM (más clientes)
+            if ((currentHour >= 13 && currentHour < 15) || (currentHour >= 18 && currentHour < 19)) {
+                baseDelay = 15 + Math.random() * 20; // 15-35 minutos
+            } else {
+                baseDelay = 25 + Math.random() * 35; // 25-60 minutos
+            }
+            
+            const delay = (baseDelay * REAL_MINUTE) / timeSpeed;
+            
+            setTimeout(() => {
+                if (shopOpen && autoInterval) {
+                    addCustomer();
+                    scheduleNextCustomer();
+                }
+            }, delay);
+        }
+
+        // Auto agregar clientes
+        function toggleAuto() {
+            const btn = document.getElementById('autoBtn');
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+                btn.textContent = '▶️ Iniciar Día';
+                btn.className = 'btn-start';
+            } else {
+                if (!timeInterval) {
+                    startTime();
+                }
+                autoInterval = true;
+                scheduleNextCustomer();
+                btn.textContent = '⏸️ Pausar';
+                btn.className = 'btn-stop';
+                addLog('🏪 Día de trabajo iniciado');
+            }
+        }
+
+        // Reiniciar
+        function resetSimulation() {
+            if (autoInterval) {
+                autoInterval = null;
+                document.getElementById('autoBtn').textContent = '▶️ Iniciar Día';
+                document.getElementById('autoBtn').className = 'btn-start';
+            }
+            
+            if (timeInterval) {
+                clearInterval(timeInterval);
+                timeInterval = null;
+            }
+            
+            waitingQueue = [];
+            barberBusy = false;
+            barberSleeping = true;
+            customerIdCounter = 1;
+            servedCount = 0;
+            rejectedCount = 0;
+            currentMinute = 0;
+            shopOpen = true;
+            haircutTimeRemaining = 0;
+            waitTimes = [];
+            
+            document.getElementById('addBtn').disabled = false;
+            document.getElementById('shopStatus').className = 'shop-status shop-open';
+            document.getElementById('shopStatus').textContent = '🏪 Barbería ABIERTA (Cierra a las 8:00 PM)';
+            document.getElementById('log').innerHTML = '';
+            updateTimeDisplay();
+            addLog('🔄 Simulación reiniciada');
+            updateUI();
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Inicializar
+        initChairs();
+        updateTimeDisplay();
+        updateUI();
+        barberProcess();
+        addLog('💈 Barbería abierta - Horario: 12:00 PM a 8:00 PM');
+        addLog('⏱️ Cada corte dura 30 minutos');
+    </script>
+</body>
+</html>

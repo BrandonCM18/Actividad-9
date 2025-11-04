@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cena de los Filósofos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .table-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            margin: 30px auto;
+        }
+        .dining-table {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            border-radius: 50%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+        }
+        .philosopher {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .philosopher-name {
+            position: absolute;
+            bottom: -25px;
+            font-size: 0.3em;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .philosopher.thinking {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scale(1);
+        }
+        .philosopher.hungry {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            animation: pulse 1s infinite;
+        }
+        .philosopher.eating {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            transform: scale(1.1);
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .fork {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #C0C0C0 0%, #E8E8E8 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .fork.taken {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            transform: scale(0.8);
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            color: white;
+        }
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .btn-stop {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        .btn-reset {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+        }
+        input[type="range"] {
+            width: 150px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+        .log {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+        }
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍝 Cena de los Filósofos</h1>
+        <p class="subtitle">Problema clásico de sincronización y prevención de deadlock</p>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                <span>🤔 Pensando</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                <span>😋 Hambriento</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);"></div>
+                <span>🍝 Comiendo</span>
+            </div>
+        </div>
+
+        <div class="table-container" id="tableContainer">
+            <div class="dining-table">🍝</div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="controls">
+            <button class="btn-start" id="startBtn" onclick="startSimulation()">▶️ Iniciar Simulación</button>
+            <button class="btn-stop" id="stopBtn" onclick="stopSimulation()" disabled>⏸️ Pausar</button>
+            <button class="btn-reset" onclick="resetSimulation()">🔄 Reiniciar</button>
+            <div class="speed-control">
+                <label>⚡ Velocidad:</label>
+                <input type="range" id="speedControl" min="1" max="10" value="5" step="1">
+                <span id="speedLabel">5x</span>
+            </div>
+        </div>
+
+        <div class="log" id="log"></div>
+    </div>
+
+    <script>
+        const NUM_PHILOSOPHERS = 5;
+        const BASE_THINK_TIME = 2000;
+        const BASE_EAT_TIME = 3000;
+        let timeSpeed = 5;
+
+        let philosophers = [];
+        let forks = [];
+        let running = false;
+        let philosopherStats = Array(NUM_PHILOSOPHERS).fill(0);
+
+        class Fork {
+            constructor(id) {
+                this.id = id;
+                this.available = true;
+                this.holder = null;
+            }
+
+            async acquire(philosopherId) {
+                while (!this.available) {
+                    await sleep(100 / timeSpeed);
+                }
+                this.available = false;
+                this.holder = philosopherId;
+                updateForkUI(this.id, false);
+            }
+
+            release() {
+                this.available = true;
+                this.holder = null;
+                updateForkUI(this.id, true);
+            }
+        }
+
+        class Philosopher {
+            constructor(id, name) {
+                this.id = id;
+                this.name = name;
+                this.state = 'thinking';
+                this.leftFork = id;
+                this.rightFork = (id + 1) % NUM_PHILOSOPHERS;
+                this.mealsEaten = 0;
+            }
+
+            async run() {
+                while (running) {
+                    await this.think();
+                    await this.eat();
+                }
+            }
+
+            async think() {
+                this.state = 'thinking';
+                updatePhilosopherUI(this.id, 'thinking');
+                addLog(`${this.name} está pensando 🤔`);
+                const thinkTime = (BASE_THINK_TIME + Math.random() * 1000) / timeSpeed;
+                await sleep(thinkTime);
+            }
+
+            async eat() {
+                this.state = 'hungry';
+                updatePhilosopherUI(this.id, 'hungry');
+                addLog(`${this.name} tiene hambre 😋`);
+
+                if (this.id % 2 === 0) {
+                    await forks[this.leftFork].acquire(this.id);
+                    addLog(`${this.name} tomó tenedor izquierdo #${this.leftFork}`);
+                    await sleep(100 / timeSpeed);
+                    await forks[this.rightFork].acquire(this.id);
+                    addLog(`${this.name} tomó tenedor derecho #${this.rightFork}`);
+                } else {
+                    await forks[this.rightFork].acquire(this.id);
+                    addLog(`${this.name} tomó tenedor derecho #${this.rightFork}`);
+                    await sleep(100 / timeSpeed);
+                    await forks[this.leftFork].acquire(this.id);
+                    addLog(`${this.name} tomó tenedor izquierdo #${this.leftFork}`);
+                }
+
+                this.state = 'eating';
+                this.mealsEaten++;
+                philosopherStats[this.id]++;
+                updatePhilosopherUI(this.id, 'eating');
+                updateStats();
+                addLog(`${this.name} está comiendo 🍝 (Comida #${this.mealsEaten})`);
+                
+                await sleep(BASE_EAT_TIME / timeSpeed);
+
+                forks[this.leftFork].release();
+                forks[this.rightFork].release();
+                addLog(`${this.name} terminó de comer y dejó los tenedores`);
+            }
+        }
+
+        function initializeSimulation() {
+            const container = document.getElementById('tableContainer');
+            const names = ['Platón', 'Aristóteles', 'Sócrates', 'Kant', 'Nietzsche'];
+
+            philosophers = [];
+            for (let i = 0; i < NUM_PHILOSOPHERS; i++) {
+                philosophers.push(new Philosopher(i, names[i]));
+                
+                const angle = (i * 72 - 90) * Math.PI / 180;
+                const radius = 200;
+                const x = 250 + radius * Math.cos(angle) - 40;
+                const y = 250 + radius * Math.sin(angle) - 40;
+
+                const philDiv = document.createElement('div');
+                philDiv.className = 'philosopher thinking';
+                philDiv.id = `philosopher-${i}`;
+                philDiv.style.left = `${x}px`;
+                philDiv.style.top = `${y}px`;
+                philDiv.innerHTML = `🧔<div class="philosopher-name">${names[i]}</div>`;
+                container.appendChild(philDiv);
+            }
+
+            forks = [];
+            for (let i = 0; i < NUM_PHILOSOPHERS; i++) {
+                forks.push(new Fork(i));
+                
+                const angle = (i * 72 - 90 + 36) * Math.PI / 180;
+                const radius = 150;
+                const x = 250 + radius * Math.cos(angle) - 20;
+                const y = 250 + radius * Math.sin(angle) - 20;
+
+                const forkDiv = document.createElement('div');
+                forkDiv.className = 'fork';
+                forkDiv.id = `fork-${i}`;
+                forkDiv.style.left = `${x}px`;
+                forkDiv.style.top = `${y}px`;
+                forkDiv.textContent = '🍴';
+                container.appendChild(forkDiv);
+            }
+
+            const statsDiv = document.getElementById('stats');
+            statsDiv.innerHTML = '';
+            for (let i = 0; i < NUM_PHILOSOPHERS; i++) {
+                const card = document.createElement('div');
+                card.className = 'stat-card';
+                card.innerHTML = `
+                    <div class="stat-label">${names[i]}</div>
+                    <div class="stat-value" id="stat-${i}">0</div>
+                    <div style="font-size: 0.8em; color: #666;">comidas</div>
+                `;
+                statsDiv.appendChild(card);
+            }
+        }
+
+        function updatePhilosopherUI(id, state) {
+            const phil = document.getElementById(`philosopher-${id}`);
+            phil.className = `philosopher ${state}`;
+        }
+
+        function updateForkUI(id, available) {
+            const fork = document.getElementById(`fork-${id}`);
+            if (available) {
+                fork.classList.remove('taken');
+            } else {
+                fork.classList.add('taken');
+            }
+        }
+
+        function updateStats() {
+            for (let i = 0; i < NUM_PHILOSOPHERS; i++) {
+                document.getElementById(`stat-${i}`).textContent = philosopherStats[i];
+            }
+        }
+
+        function addLog(message) {
+            const logEl = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const time = new Date().toLocaleTimeString();
+            entry.textContent = `[${time}] ${message}`;
+            logEl.insertBefore(entry, logEl.firstChild);
+            
+            while (logEl.children.length > 50) {
+                logEl.removeChild(logEl.lastChild);
+            }
+        }
+
+        async function startSimulation() {
+            running = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            
+            addLog('🍽️ La cena ha comenzado');
+            
+            for (let philosopher of philosophers) {
+                philosopher.run();
+            }
+        }
+
+        function stopSimulation() {
+            running = false;
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            addLog('⏸️ Simulación pausada');
+        }
+
+        function resetSimulation() {
+            running = false;
+            philosopherStats = Array(NUM_PHILOSOPHERS).fill(0);
+            
+            document.getElementById('tableContainer').innerHTML = '<div class="dining-table">🍝</div>';
+            document.getElementById('stats').innerHTML = '';
+            document.getElementById('log').innerHTML = '';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            
+            initializeSimulation();
+            addLog('🔄 Simulación reiniciada');
+        }
+
+        document.getElementById('speedControl').addEventListener('input', (e) => {
+            timeSpeed = parseInt(e.target.value);
+            document.getElementById('speedLabel').textContent = `${timeSpeed}x`;
+        });
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        initializeSimulation();
+        addLog('👋 Bienvenidos a la cena de los filósofos');
+    </script>
+</body>
+</html>
